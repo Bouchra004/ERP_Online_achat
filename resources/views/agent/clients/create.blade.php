@@ -63,19 +63,19 @@
                     <label for="type" class="text-[14px] font-medium text-gray-700">Type</label>
                     <select id="type" name="type"
                             class="w-full mt-1 border border-gray-300 rounded-sm px-3 py-2 text-[14px]">
-                        <option value="particulier">Particulier</option>
-                        <option value="entreprise">Entreprise</option>
+                        <option value="particulier" {{ old('type') == 'particulier' ? 'selected' : '' }}>Particulier</option>
+                        <option value="entreprise" {{ old('type') == 'entreprise' ? 'selected' : '' }}>Entreprise</option>
                     </select>
                 </div>
 
                 <div class="mb-4">
-                    <label for="segment" class="text-[14px] font-medium text-gray-700">Segment</label>
-                    <select id="segment" name="segment"
+                    <label for="categorie" class="text-[14px] font-medium text-gray-700">Categorie client</label>
+                    <select id="categorie" name="categorie"
                             class="w-full mt-1 border border-gray-300 rounded-sm px-3 py-2 text-[14px]">
-                        <option value="standard">Standard</option>
-                        <option value="vip">VIP</option>
-                        <option value="prospect">Prospect</option>
-                        <option value="inactif">Inactif</option>
+                        <option value="standard" {{ old('categorie') == 'standard' ? 'selected' : '' }}>Standard</option>
+                        <option value="vip" {{ old('categorie') == 'vip' ? 'selected' : '' }}>VIP</option>
+                        <option value="prospect" {{ old('categorie') == 'prospect' ? 'selected' : '' }}>Prospect</option>
+                        <option value="inactif" {{ old('categorie') == 'inactif' ? 'selected' : '' }}>Inactif</option>
                     </select>
                 </div>
 

@@ -30,11 +30,21 @@
         <h1 class="text-[28px] font-bold text-gray-900 mb-2">Tableau de bord</h1>
         <p class="text-[16px] text-gray-500 mb-8">Bienvenue, {{ auth()->user()->name }}</p>
 
-        @if($stats['rappels_aujourdhui'] > 0)
-            <div class="bg-red-50 border border-red-300 rounded-sm p-4 mb-6">
-                <p class="text-[14px] font-semibold text-red-700">
-                    {{ $stats['rappels_aujourdhui'] }} rappel(s) prevu(s) aujourd'hui
+        @if($stats['colis_aujourdhui'] > 0)
+            <div class="bg-white border border-gray-200 rounded-sm p-4 mb-6">
+                <p class="text-[14px] font-semibold text-gray-900 mb-3">
+                    {{ $stats['colis_aujourdhui'] }} colis arrivant aujourd'hui
                 </p>
+                <div class="space-y-2">
+                    @foreach($colisAujourdhui as $commande)
+                        <div class="flex items-center justify-between text-[14px] border-b border-gray-100 pb-2">
+                            <span class="text-gray-900">{{ $commande->numero }} — {{ $commande->client->nom }}</span>
+                            <a href="{{ route('agent.commandes.show', $commande) }}" class="text-red-700 hover:underline">
+                                Voir
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         @endif
 
@@ -66,8 +76,8 @@
             </div>
 
             <div class="bg-white rounded border border-gray-200 p-6">
-                <p class="text-[14px] text-gray-500 mb-1">Rappels aujourd'hui</p>
-                <p class="text-[28px] font-bold text-gray-900">{{ $stats['rappels_aujourdhui'] }}</p>
+                <p class="text-[14px] text-gray-500 mb-1">Colis arrivant aujourd'hui</p>
+                <p class="text-[28px] font-bold text-gray-900">{{ $stats['colis_aujourdhui'] }}</p>
             </div>
 
         </div>

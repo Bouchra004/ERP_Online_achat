@@ -18,6 +18,8 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'telephone',
+        'actif',
     ];
 
     protected $hidden = [
@@ -29,7 +31,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'          => 'hashed',
+            'actif'             => 'boolean',
         ];
     }
 
@@ -51,9 +54,4 @@ class User extends Authenticatable
         return $this->role === Role::AGENT->value;
     }
 
-    // Vérifie si l'utilisateur est client
-    public function isClient(): bool
-    {
-        return $this->role === Role::CLIENT->value;
-    }
 }

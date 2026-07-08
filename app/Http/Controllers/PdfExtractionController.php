@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Commande;
 use Illuminate\Http\Request;
 use Smalot\PdfParser\Parser;
 
@@ -19,6 +20,17 @@ class PdfExtractionController extends Controller
         $texte = $pdf->getText();
 
         $donnees = $this->analyserTexte($texte);
+
+        if ($donnees['numero_commande']) {
+            $existe = Commande::where('numero_pdf', $donnees['numero_commande'])->first();
+            if ($existe) {
+                return response()->json([
+                    'erreur' => true,
+                    'message' => 'Cette commande a deja ete enregistree (numero #' . $donnees['numero_commande'] . ').',
+                    'commande_id' => $existe->id,
+                ]);
+            }
+        }
 
         return response()->json($donnees);
     }

@@ -41,6 +41,10 @@
             </div>
         @endif
 
+        <div id="alerte_doublon" class="bg-red-50 border border-red-300 rounded-sm p-4 mb-6" style="display:none;">
+            <p id="alerte_doublon_texte" class="text-[14px] font-semibold text-red-700"></p>
+        </div>
+
         <div class="bg-white rounded border border-gray-200 p-6 mb-6">
             <h2 class="text-[20px] font-semibold text-gray-800 mb-3">Importer le PDF de commande</h2>
             <p class="text-[14px] text-gray-500 mb-4">Selectionnez le PDF pour pre-remplir automatiquement le formulaire.</p>
@@ -55,6 +59,7 @@
 
             <form method="POST" action="{{ route('agent.commandes.storeGeneral') }}" enctype="multipart/form-data" id="commande_form">
                 @csrf
+                <input type="hidden" name="numero_pdf" id="numero_pdf">
 
                 <div class="mb-4">
                     <label for="client_nom" class="text-[14px] font-medium text-gray-700">Nom du client</label>
@@ -113,7 +118,7 @@
                 </div>
 
                 <div class="flex gap-3">
-                    <button type="submit" class="px-4 py-2 bg-red-700 text-white text-[14px] rounded-sm hover:bg-red-600">
+                    <button type="submit" id="submit_btn" class="px-4 py-2 bg-red-700 text-white text-[14px] rounded-sm hover:bg-red-600">
                         Enregistrer la commande
                     </button>
                     <a href="{{ route('agent.commandes.index') }}" class="px-4 py-2 bg-gray-900 text-white text-[14px] rounded-sm hover:bg-gray-700">
@@ -131,6 +136,12 @@
             if (!file) return;
 
             const status = document.getElementById('extraction_status');
+            const alerte = document.getElementById('alerte_doublon');
+            const alerteTexte = document.getElementById('alerte_doublon_texte');
+            const submitBtn = document.getElementById('submit_btn');
+
+            alerte.style.display = 'none';
+            submitBtn.disabled = false;
             status.textContent = 'Extraction en cours...';
 
             const formData = new FormData();
@@ -147,6 +158,15 @@
 
                 const data = await response.json();
 
+                if (data.erreur) {
+                    alerteTexte.textContent = data.message;
+                    alerte.style.display = 'block';
+                    submitBtn.disabled = true;
+                    status.textContent = '';
+                    return;
+                }
+
+                if (data.numero_commande) document.getElementById('numero_pdf').value = data.numero_commande;
                 if (data.client_nom) document.getElementById('client_nom').value = data.client_nom;
                 if (data.telephone) document.getElementById('telephone').value = data.telephone;
                 if (data.description) document.getElementById('description').value = data.description;

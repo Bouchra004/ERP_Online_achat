@@ -43,9 +43,8 @@ class ClientController extends Controller
 
     public function show(Client $client)
     {
-        $client->load('interactions.agent', 'tags', 'commandes');
-        $allTags = \App\Models\Tag::all();
-        return view('agent.clients.show', compact('client', 'allTags'));
+    $client->load('commandes');
+    return view('agent.clients.show', compact('client'));
     }
 
     public function edit(Client $client)

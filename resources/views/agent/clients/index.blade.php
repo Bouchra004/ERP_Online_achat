@@ -29,7 +29,7 @@
 
         <div class="flex items-center justify-between mb-6">
             <h1 class="text-[28px] font-bold text-gray-900">Liste des Clients</h1>
-            <a href="{{ route('agent.commandes.create') }}" class="px-4 py-2 bg-red-700 text-white text-[14px] rounded-sm hover:bg-red-600">
+            <a href="{{ route('agent.clients.create') }}" class="px-4 py-2 bg-red-700 text-white text-[14px] rounded-sm hover:bg-red-600">
                 Nouveau client
             </a>
         </div>

@@ -11,7 +11,10 @@ class CommandeController extends Controller
     public function index()
     {
         $commandes = Commande::with('client', 'agent')->latest()->paginate(25);
-        return view('agent.commandes.index', compact('commandes'));
+        $commandesAujourdhui = Commande::with('client')
+            ->whereDate('date_livraison_estimee', today())
+            ->get();
+        return view('agent.commandes.index', compact('commandes', 'commandesAujourdhui'));
     }
 
     public function create(Client $client)
@@ -32,6 +35,7 @@ class CommandeController extends Controller
             'mode_paiement'    => ['required', 'in:immediat,reception'],
             'mode_expedition'  => ['nullable', 'in:aerien,maritime'],
             'document_pdf'     => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'numero_pdf'       => ['nullable', 'string', 'unique:commandes,numero_pdf'],
         ]);
 
         $numero = 'CMD-' . date('Y') . '-' . str_pad(Commande::count() + 1, 6, '0', STR_PAD_LEFT);
@@ -41,8 +45,9 @@ class CommandeController extends Controller
             $cheminPdf = $request->file('document_pdf')->store('commandes', 'public');
         }
 
-        Commande::create([
+        $commande = Commande::create([
             'numero'           => $numero,
+            'numero_pdf'       => $request->numero_pdf,
             'client_id'        => $client->id,
             'agent_id'         => auth()->id(),
             'description'      => $request->description,
@@ -51,6 +56,10 @@ class CommandeController extends Controller
             'mode_expedition'  => $request->mode_expedition,
             'document_pdf'     => $cheminPdf,
         ]);
+
+        if ($commande->mode_expedition) {
+            $commande->update(['date_livraison_estimee' => $commande->calculerDateLivraison()]);
+        }
 
         return redirect()->route('agent.clients.show', $client)
                          ->with('success', 'Commande enregistree avec succes.');
@@ -66,6 +75,7 @@ class CommandeController extends Controller
             'mode_paiement'     => ['required', 'in:immediat,reception'],
             'mode_expedition'   => ['nullable', 'in:aerien,maritime'],
             'document_pdf'      => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'numero_pdf'        => ['nullable', 'string', 'unique:commandes,numero_pdf'],
         ]);
 
         $client = Client::where('telephone', $request->telephone)->first();
@@ -89,6 +99,7 @@ class CommandeController extends Controller
 
         $commande = Commande::create([
             'numero'           => $numero,
+            'numero_pdf'       => $request->numero_pdf,
             'client_id'        => $client->id,
             'agent_id'         => auth()->id(),
             'description'      => $request->description,
@@ -97,6 +108,10 @@ class CommandeController extends Controller
             'mode_expedition'  => $request->mode_expedition,
             'document_pdf'     => $cheminPdf,
         ]);
+
+        if ($commande->mode_expedition) {
+            $commande->update(['date_livraison_estimee' => $commande->calculerDateLivraison()]);
+        }
 
         return redirect()->route('agent.commandes.show', $commande)
                          ->with('success', 'Commande enregistree. Client identifie ou cree automatiquement.');
@@ -121,6 +136,11 @@ class CommandeController extends Controller
         ]);
 
         $commande->update($request->only(['statut', 'mode_expedition']));
+
+        if ($commande->mode_expedition) {
+            $dateLivraison = $commande->calculerDateLivraison();
+            $commande->update(['date_livraison_estimee' => $dateLivraison]);
+        }
 
         return redirect()->route('agent.commandes.show', $commande)
                          ->with('success', 'Commande mise a jour.');

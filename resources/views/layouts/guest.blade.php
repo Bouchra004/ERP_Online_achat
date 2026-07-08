@@ -4,27 +4,37 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <title>{{ config('app.name', 'ERP Online Achat') }}</title>
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <style>
+            body { font-family: 'Inter', sans-serif; }
+            .font-display { font-family: 'Oswald', sans-serif; }
+            .stamp {
+                border: 2px dashed #ffffff;
+                border-radius: 50%;
+                transform: rotate(-6deg);
+            }
+        </style>
     </head>
-    <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
-                </a>
+    <body class="bg-red-700 antialiased">
+        <div class="min-h-screen flex flex-col items-center justify-center px-4 py-10">
+
+            <div class="text-center mb-6">
+                <div class="stamp w-14 h-14 flex items-center justify-center mx-auto mb-3">
+                    <span class="font-display text-[9px] font-bold text-white text-center leading-tight">
+                        ONLINE<br>ACHAT
+                    </span>
+                </div>
+                <p class="text-[13px] text-red-100">Bon retour parmi nous</p>
             </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+            <div class="w-full sm:max-w-md px-6 py-7 bg-white rounded-lg">
                 {{ $slot }}
             </div>
+
         </div>
     </body>
 </html>
